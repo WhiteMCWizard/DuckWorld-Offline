@@ -99,6 +99,8 @@ bin/Release/net35/Assembly-CSharp.dll
 
 ### Terugzetten
 
+De automatische installatie (vanaf v1.0.1) maakt deze back-up ook. Voer dit uit in de `Managed` map:
+
 ```bash
 mv Assembly-CSharp.dll.original Assembly-CSharp.dll
 ```
@@ -111,11 +113,12 @@ mv Assembly-CSharp.dll.original Assembly-CSharp.dll
 
 Saves worden opgeslagen in Unity's `Application.persistentDataPath`:
 
-| Platform | Pad                                                          |
-| -------- | ------------------------------------------------------------ |
-| Windows  | `%APPDATA%/../LocalLow/<CompanyName>/<ProductName>/`         |
-| macOS    | `~/Library/Application Support/<CompanyName>/<ProductName>/` |
-| Linux    | `~/.config/unity3d/<CompanyName>/<ProductName>/`             |
+| Platform | Pad                                                                         |
+| -------- | --------------------------------------------------------------------------- |
+| Windows  | `%USERPROFILE%\AppData\LocalLow\Sanoma\DuckWorld\`                          |
+| macOS    | `~/Library/Application Support/Sanoma/DuckWorld/`                           |
+| Linux    | `~/.config/unity3d/Sanoma/DuckWorld/`                                       |
+| Wine     | `<wineprefix>/drive_c/users/<gebruiker>/AppData/LocalLow/Sanoma/DuckWorld/` |
 
 ---
 

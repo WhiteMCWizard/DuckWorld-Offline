@@ -1,8 +1,10 @@
 name: Build DuckWorld Offline
 
+# pushes to main and PRs only get built, nobody goes public until there's a v* tag on them
 on:
   push:
-    branches: [ '**' ]
+    branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ '**' ]
 
@@ -10,9 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-    outputs:
-      release_tag: ${{ steps.tag.outputs.tag }}
+      contents: read
 
     steps:
     - name: Checkout code
@@ -57,12 +57,6 @@ jobs:
         echo "Build completed successfully!"
         find . -path "*/bin/Release/Assembly-CSharp.dll" -exec ls -la {} \;
 
-    - name: Generate release tag
-      if: github.event_name == 'push'
-      id: tag
-      run: |
-        echo "tag=build-$(date +'%Y%m%d%H%M%S')-${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
-
   windows-installer:
     runs-on: windows-latest
 
@@ -90,7 +84,7 @@ jobs:
         retention-days: 30
 
   release:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     needs:
       - build
@@ -107,13 +101,14 @@ jobs:
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.build.outputs.release_tag }}
-        name: "Build ${{ needs.build.outputs.release_tag }}"
-        body: |
-          Automated build from commit ${{ github.sha }}
-          Branch: `${{ github.ref_name }}`
+        tag_name: ${{ github.ref_name }}
+        name: "DuckWorld Offline ${{ github.ref_name }}"
+        generate_release_notes: true
+        # tags like v1.1.0-beta stay a prerelease, so the installer never picks them up as latest
+        prerelease: ${{ contains(github.ref_name, '-') }}
         files: |
           release-artifacts/Assembly-CSharp/Assembly-CSharp.dll
           release-artifacts/Assembly-CSharp/Assembly-CSharp.pdb
           release-artifacts/DuckWorld-Offline-Installer-Windows/DuckWorld-Offline-Installer.exe
-        fail_on_unmatched_files: false
+        # no DLL, no release. we don't ghost the players with half a download
+        fail_on_unmatched_files: true

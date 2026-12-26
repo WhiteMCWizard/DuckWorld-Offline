@@ -11,7 +11,7 @@ if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     fi
 
     echo "Downloading Windows installer..."
-    curl -L -o DuckWorld-installer.exe https://archive.org/download/duck-world-installer_202312/DuckWorld-installer.exe
+    curl -fL -o DuckWorld-installer.exe https://archive.org/download/duck-world-installer_202312/DuckWorld-installer.exe
 
     echo "Running silent install with Wine..."
     wine DuckWorld-installer.exe /S
@@ -25,7 +25,7 @@ fi
 # -------------------------
 if [[ "$OSTYPE" == "darwin"* ]]; then
     echo "Downloading macOS version..."
-    curl -L -o DuckWorld.dmg https://archive.org/download/duck-world-installer_202312/DuckWorld.app.dmg
+    curl -fL -o DuckWorld.dmg https://archive.org/download/duck-world-installer_202312/DuckWorld.app.dmg
 
     hdiutil attach DuckWorld.dmg
     cp -R /Volumes/DuckWorld/DuckWorld.app /Applications/
@@ -43,7 +43,7 @@ fi
 # DLL patch
 # -------------------------
 echo "Downloading patched DLL..."
-curl -L -o Assembly-CSharp.dll https://github.com/WhiteMCWizard/DuckWorld-Offline/releases/latest/download/Assembly-CSharp.dll
+curl -fL -o Assembly-CSharp.dll https://github.com/WhiteMCWizard/DuckWorld-Offline/releases/latest/download/Assembly-CSharp.dll
 
 echo "Copying DLL..."
 mkdir -p "$TARGET"

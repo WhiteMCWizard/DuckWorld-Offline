@@ -49,8 +49,7 @@ CodeCoverage/
 [Tt]est[Rr]esult*/
 [Bb]uild[Ll]og.*
 
-# Rust/build artifacts
-installer/target/
+# Installer build output
 dist/
 
 # NUnit

@@ -59,28 +59,34 @@ jobs:
 
   windows-installer:
     runs-on: windows-latest
+    # the patched DLL gets packed into the wizard, so it has to exist first
+    needs: build
+    permissions:
+      contents: read
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v7
 
-    - name: Setup Rust
-      run: rustup default stable
+    - name: Download patched DLL
+      uses: actions/download-artifact@v8
+      with:
+        name: Assembly-CSharp
+        path: artifact
 
     - name: Build Windows installer
-      run: cargo build --manifest-path installer/Cargo.toml --release
-
-    - name: Copy installer artifact
       shell: pwsh
       run: |
-        New-Item -ItemType Directory -Force artifact | Out-Null
-        Copy-Item installer/target/release/duckworld-offline-installer.exe artifact/DuckWorld-Offline-Installer.exe
+        $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME -replace '^v' } else { "dev-$($env:GITHUB_SHA.Substring(0, 7))" }
+        & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$version" "/DDllPath=$env:GITHUB_WORKSPACE\artifact\Assembly-CSharp.dll" installer\DuckWorld-Offline.iss
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     - name: Upload Windows installer artifact
       uses: actions/upload-artifact@v7
       with:
         name: DuckWorld-Offline-Installer-Windows
-        path: artifact/DuckWorld-Offline-Installer.exe
+        path: dist/DuckWorld-Offline-Installer.exe
+        if-no-files-found: error
         retention-days: 30
 
   release:
